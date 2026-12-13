@@ -23,7 +23,7 @@ Java 25+. App: [DalekCraft2/Shimeji-Desktop](https://github.com/DalekCraft2/Shim
 java -jar Shimeji-ee.jar & disown
 ```
 
-Quit via tray icon → Dismiss All.
+Quit from the tray icon with Dismiss All.
 
 ## Adding characters
 

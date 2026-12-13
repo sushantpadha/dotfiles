@@ -1,5 +1,5 @@
 # CLAUDE.md
 
-This repo is a dump of my dotfiles, and setup instructions for QoL tools (`tools/`, `utils.md`).
+Dotfiles for `~`, plus setup notes for standalone tools in `tools/` and `utils.md`.
 
-- Use the `big-human-docs` skill to clean up READMEs and other markdown before committing.
+Run `big-human-docs` on any human-facing markdown (READMEs, `utils.md`) before you commit it.
