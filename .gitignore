@@ -72,3 +72,6 @@ btop.log
 # Machine-local overrides
 *.local
 *.local.*
+
+# Obsidian vault state
+.obsidian/
