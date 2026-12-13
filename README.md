@@ -1,6 +1,6 @@
 # dotfiles
 
-Environment setup notes for `~`: config, an install script, and app choices, kept so a fresh machine (Ubuntu 24.04, GNOME 46/Mutter, Wayland) can be rebuilt from this repo. Core configs are symlinked via `install.sh`. Standalone apps get setup notes under `tools/`, Claude Code skills under `claude-skills/`.
+Environment setup notes for `~`: config, an install script, and app choices, kept so a fresh machine (Ubuntu 24.04, GNOME 46/Mutter, Wayland) can be rebuilt from this repo. Core configs are symlinked via `install.sh`. Standalone apps get setup notes under `tools/`. Claude Code skills live in a separate `skills` repo.
 
 > [!note] Machine-specific config
 > Machine-specific config is kept in files named `*.local`. Populate and track these manually.
@@ -29,8 +29,6 @@ dotfiles/
 │   ├── apps.sh
 │   ├── env.sh
 │   └── history.sh
-├── claude-skills/  # Claude Code skills — see claude-skills/README.md
-│   └── big-*/      # self-made skills, one folder each
 ├── config/         # XDG app configs → ~/.config/*
 │   ├── btop/
 │   ├── fastfetch/
@@ -69,11 +67,11 @@ Standalone apps that aren't dotfiles-managed config, each with a short setup not
 
 ## Claude Skills
 
-Claude Code skills/plugins in use, tracked in [`claude-skills/`](claude-skills/README.md): installed ones (`caveman`, `ponytail`) link back to their source repos, and custom ones (`big-*`) are tracked in full.
+My custom Claude Code skills (`big-*`) are published separately in the `skills` repo, not here.
 
 ## Sync to a remote server
 
-`install.sh` only ever touches the dotfiles themselves (`bash/`, `config/`, `git/`, `ssh/`, `tmux/`, `.bashrc`). It never pulls in `tools/`, `claude-skills/`, `utils.md`, or `CLAUDE.md`: those are notes for this machine, not things a server's shell needs.
+`install.sh` only ever touches the dotfiles themselves (`bash/`, `config/`, `git/`, `ssh/`, `tmux/`, `.bashrc`). It never pulls in `tools/`, `utils.md`, or `CLAUDE.md`: those are notes for this machine, not things a server's shell needs.
 
 **Method 1, via GitHub (server has internet access):**
 ```bash

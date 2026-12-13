@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # pack-dotfiles.sh — build a tarball of just the dotfiles, for scp'ing to a
-# server with no GitHub access. Deliberately excludes claude-skills/,
-# tools/, utils.md, CLAUDE.md — those are notes/skills for this machine,
+# server with no GitHub access. Deliberately excludes
+# tools/, utils.md, CLAUDE.md — those are notes for this machine,
 # not things a fresh server's shell environment needs.
 #
 # tar.gz, not zip: tar is on every Linux box by default, unzip often isn't
@@ -21,14 +21,13 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     exit 1
 fi
 
-if [[ -n "$(git status --porcelain -- . ':!claude-skills' ':!tools' ':!utils.md' ':!CLAUDE.md' 2>/dev/null)" ]]; then
+if [[ -n "$(git status --porcelain -- . ':!tools' ':!utils.md' ':!CLAUDE.md' 2>/dev/null)" ]]; then
     echo "warning: uncommitted changes to dotfiles exist — this tarball is built from git's" >&2
     echo "committed HEAD, so uncommitted edits won't be included." >&2
 fi
 
 git archive --format=tar.gz -o "$OUT" HEAD -- \
     . \
-    ':!claude-skills' \
     ':!tools' \
     ':!utils.md' \
     ':!CLAUDE.md'

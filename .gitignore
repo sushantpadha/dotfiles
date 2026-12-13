@@ -33,10 +33,6 @@
 !tools/**/*.sh
 !utils.md
 
-# Claude Code skills
-!claude-skills/
-!claude-skills/**
-
 # App configs
 !config/
 !config/omp-themes/
@@ -73,5 +69,3 @@ btop.log
 *.local
 *.local.*
 
-# Obsidian vault state
-.obsidian/
