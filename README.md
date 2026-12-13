@@ -30,7 +30,7 @@ dotfiles/
 │   ├── env.sh
 │   └── history.sh
 ├── claude-skills/  # Claude Code skills — see claude-skills/README.md
-│   └── plain-docs/
+│   └── big-*/      # self-made skills, one folder each
 ├── config/         # XDG app configs → ~/.config/*
 │   ├── btop/
 │   ├── fastfetch/
@@ -69,7 +69,7 @@ Standalone apps that aren't dotfiles-managed config, each with a short setup not
 
 ## Claude Skills
 
-Claude Code skills/plugins in use, tracked in [`claude-skills/`](claude-skills/README.md): installed ones (`caveman`, `ponytail`) link back to their source repos, and custom ones (`plain-docs`) are tracked in full.
+Claude Code skills/plugins in use, tracked in [`claude-skills/`](claude-skills/README.md): installed ones (`caveman`, `ponytail`) link back to their source repos, and custom ones (`big-*`) are tracked in full.
 
 ## Sync to a remote server
 
