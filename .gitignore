@@ -69,3 +69,4 @@ btop.log
 *.local
 *.local.*
 
+.agents/memory/local/
