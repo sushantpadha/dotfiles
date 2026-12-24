@@ -2,6 +2,7 @@
 import asyncio
 import datetime
 import json
+import math
 import os
 import shutil
 import sqlite3
@@ -145,11 +146,16 @@ class LimitReader:
                     label = name if len(windows) == 1 else f"{name} / {window['label']}"
                     label = f"{label} (5h): {100 - window['usedPercent']:g}% left"
                     try:
-                        reset = datetime.datetime.fromisoformat(window.get("resetsAt") or "").astimezone()
+                        reset = datetime.datetime.fromisoformat(window.get("resetsAt") or "").timestamp()
                     except (ValueError, OverflowError, OSError):
                         pass
                     else:
-                        label += f", resets {reset:%a %H:%M}"
+                        hours, minutes = divmod(max(0, math.ceil((reset - time.time()) / 60)), 60)
+                        countdown = f"{minutes} minute" + ("s" if minutes != 1 else "")
+                        if hours:
+                            hour_label = "hour" if hours == 1 else "hours"
+                            countdown = f"{hours} {hour_label} {countdown}"
+                        label += f", resets in {countdown}"
                     labels.append(label)
             return labels or ["5h limits: No agents enabled"]
         except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError, WebSocketException):
