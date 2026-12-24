@@ -2,8 +2,14 @@
 # HISTORY SETTINGS
 # ===================================================================
 export HISTFILE=~/.bash_history
-HISTSIZE=50000
-HISTFILESIZE=50000
+export HISTSIZE=50000
+export HISTFILESIZE=50000
 HISTCONTROL=erasedups
 shopt -s histappend
-PROMPT_COMMAND="history -a; history -n; $PROMPT_COMMAND"
+if [[ "; $(printf '%s; ' "${PROMPT_COMMAND[@]}")" != *"; history -a; history -n;"* ]]; then
+    if [[ $(declare -p PROMPT_COMMAND 2>/dev/null) == 'declare -a'* ]]; then
+        PROMPT_COMMAND=('history -a; history -n' "${PROMPT_COMMAND[@]}")
+    else
+        PROMPT_COMMAND="history -a; history -n${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+    fi
+fi

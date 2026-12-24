@@ -16,7 +16,7 @@ function y() {
 	if cwd="$(cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
 		cd -- "$cwd"
 	fi
-	rm -f -- "$tmp"
+	command rm -f -- "$tmp"
 }
 
 command -v fastfetch &>/dev/null && fastfetch -c "$HOME/.config/fastfetch/config.jsonc"

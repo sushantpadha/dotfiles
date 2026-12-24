@@ -22,6 +22,10 @@ if [ -d ~/dotfiles/.git ]; then git -C ~/dotfiles pull --ff-only; else git clone
 
 Install `ncdu` on machines you log into, including servers. On Ubuntu or Debian, run `sudo apt install ncdu`.
 
+## Maintenance
+
+From this checkout, run `git config --local core.hooksPath .githooks` to enable the pre-commit check. It catches staged local files and machine paths in shell config. Use the [maintenance prompt](maintenance.md) to review where settings belong.
+
 ## T3 Code tray
 
 On Ubuntu GNOME, `./install.sh --t3-tray` sets up the tray as a systemd user service. Install the T3 Code desktop package, Node.js 22 or later with npm, and the Ubuntu packages below.
@@ -82,10 +86,6 @@ These standalone apps aren't dotfiles-managed config. Each has a short setup not
 - **Emoji picker** uses Super+B on GNOME. [Setup](tools/emoji-picker/README.md)
 
 [`utils.md`](utils.md) covers where other misc binaries and AppImages live locally.
-
-## Claude skills
-
-My custom Claude Code skills (`big-*`) are published in the separate `skills` repo, not here.
 
 ## Sync to a remote server
 

@@ -3,19 +3,28 @@
 # ===================================================================
 #alias mogo='claude'
 
-alias ls='ls --color=auto'
+if command -v eza &>/dev/null; then
+    alias ls='eza --icons --group-directories-first'
+    alias ll='eza -la --icons --octal-permissions --group-directories-first --git'
+else
+    alias ls='ls --color=auto'
+    alias ll='ls -alF'
+fi
 alias grep='grep --color=auto'
 alias fgrep='fgrep --color=auto'
 alias egrep='egrep --color=auto'
-alias ll='ls -alF'
 alias la='ls -A'
 alias l='ls -CF'
 alias gs='git status'
 alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
 
-alias fd='fdfind'
+if ! type -P fd >/dev/null && type -P fdfind >/dev/null; then
+    alias fd='fdfind'
+fi
 alias pbcopy='xclip -selection clipboard'
-alias bat='batcat'
+if ! type -P bat >/dev/null && type -P batcat >/dev/null; then
+    alias bat='batcat'
+fi
 
 alias src='source ~/.bashrc'
 alias edrc='nvim ~/.bashrc && source ~/.bashrc'
@@ -65,12 +74,11 @@ syspeek() {
     done
 }
 
-alias rm='trash-put'
+if command -v trash-put &>/dev/null; then
+    alias rm='trash-put'
+fi
 
 alias mv='mv -i'
-
-alias ls='eza --icons --group-directories-first'
-alias ll='eza -la --icons --octal-permissions --group-directories-first --git'
 
 brc="$HOME/.bashrc"
 
@@ -81,5 +89,9 @@ explorer() {
 }
 
 mann() {
-    command man "$@" | batcat -l man --style=header;
+    if command -v batcat &>/dev/null; then
+        command man "$@" | batcat -l man --style=header
+    else
+        command man "$@"
+    fi
 }

@@ -9,6 +9,9 @@
 !pack-dotfiles.sh
 !README.md
 !CLAUDE.md
+!maintenance.md
+!.githooks/
+!.githooks/pre-commit
 
 # Bash split files
 !bash/

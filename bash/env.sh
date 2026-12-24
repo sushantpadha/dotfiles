@@ -3,38 +3,24 @@
 # ===================================================================
 
 # Standard local bin
-export PATH="$PATH:$HOME/.local/bin"
+[[ ":$PATH:" == *":$HOME/.local/bin:"* ]] || export PATH="$PATH:$HOME/.local/bin"
 
 # Cargo
-export PATH="$HOME/.cargo/bin:$PATH"
-
-# Cuda
-export PATH="/usr/local/cuda-13.0/bin/:$PATH"
-export NVCC_CCBIN=/usr/bin/g++-15
+[[ ":$PATH:" == *":$HOME/.cargo/bin:"* ]] || export PATH="$HOME/.cargo/bin:$PATH"
 
 # Go
-[ -d /usr/local/go/bin ] && export PATH="$PATH:/usr/local/go/bin"
+if [[ -d /usr/local/go/bin && ":$PATH:" != *:/usr/local/go/bin:* ]]; then
+    export PATH="$PATH:/usr/local/go/bin"
+fi
 
-# Machine-specific: MATLAB
-[ -d /usr/local/MATLAB/R2025b/bin ] && export PATH="$PATH:/usr/local/MATLAB/R2025b/bin"
+if command -v batcat &>/dev/null && command -v col &>/dev/null; then
+    export MANROFFOPT="-P-c"
+    export MANPAGER="sh -c 'col -bx | batcat --language=man --style=header --paging=always'"
+fi
 
-# Machine-specific: z3
-[ -d "$HOME/tools/z3-4.15.4-x64-glibc-2.39/bin" ] && {
-    export PATH="$PATH:$HOME/tools/z3-4.15.4-x64-glibc-2.39/bin"
-    export PYTHONPATH="$PYTHONPATH:$HOME/tools/z3-4.15.4-x64-glibc-2.39/bin/python"
-}
-
-# Use bat as manpager if available
-#command -v batcat &>/dev/null && export MANPAGER="batcat -l man --style=header --paging=always"
-export MANROFFOPT="-P-c"
-export MANPAGER="sh -c 'col -bx | batcat --language=man --style=header --paging=always'"
-
-# haskell
-[ -f "/home/dietcoke/.ghcup/env" ] && . "/home/dietcoke/.ghcup/env" # ghcup-env
+# GHCup
+[ -f "$HOME/.ghcup/env" ] && source "$HOME/.ghcup/env"
 
 # https://github.com/sushantpadha/shcripts
-export SHCRIPTS_DIR="$HOME/shcripts"
-
-export HISTSIZE=100000
-export HISTFILESIZE=100000
+export SHCRIPTS_DIR="${SHCRIPTS_DIR:-$HOME/shcripts}"
 

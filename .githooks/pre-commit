@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+git diff --cached --check
+
+local_files=$(git diff --cached --name-only --diff-filter=ACMRT -- \
+    ':(glob)**/*.local' ':(glob)**/*.local.*' .agents/memory/local/)
+if [[ -n "$local_files" ]]; then
+    printf 'Unstage local files before committing:\n%s\n' "$local_files" >&2
+    exit 1
+fi
+
+shell_diff=$(git diff --cached --no-ext-diff --unified=0 -- .bashrc bash/)
+if grep -Eq '^\+[^+].*(/home/[^/$[:space:]]+|/Users/[^/$[:space:]]+|/mnt/(data|linuxdata)/)' <<< "$shell_diff"; then
+    printf 'Move hard-coded machine paths to an ignored local file. See maintenance.md.\n' >&2
+    exit 1
+fi
+
+if ! git diff --cached --quiet -- .bashrc bash/ config/ git/ ssh/ tmux/; then
+    printf 'Review shared defaults and local overrides against maintenance.md.\n' >&2
+fi
