@@ -62,6 +62,7 @@ These standalone apps aren't dotfiles-managed config. Each has a short setup not
 
 - **Music**: [`lazyspotify`](tools/lazyspotify/README.md) is in use, and [`ncspot`](tools/ncspot/README.md) was considered.
 - **Desktop pets**: [`shimeji`](tools/shimeji/README.md) is in use, and [`oneko`](tools/oneko/README.md) was considered.
+- **Emoji picker** uses Super+B on GNOME. [Setup](tools/emoji-picker/README.md)
 
 [`utils.md`](utils.md) covers where other misc binaries and AppImages live locally.
 
