@@ -31,6 +31,10 @@
 !tools/**/
 !tools/**/*.md
 !tools/**/*.sh
+!tools/t3code-tray/tray.py
+!tools/t3code-tray/package.json
+!tools/t3code-tray/package-lock.json
+!tools/t3code-tray/t3code-tray.service
 !utils.md
 
 # App configs

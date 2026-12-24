@@ -1,9 +1,9 @@
 # dotfiles
 
-Environment setup notes for `~`: config, an install script and app choices. They let you rebuild a fresh machine (Ubuntu 24.04, GNOME 46/Mutter, Wayland) from this repo. `install.sh` symlinks the core configs. Standalone apps get setup notes under `tools/`. Claude Code skills live in a separate `skills` repo.
+This public repo carries my day-to-day workflow to the machines I log into. `install.sh` links my shell, editor, and other user configs. `tools/` covers optional extras. Install system services where a workload needs them.
 
-> [!note] Machine-specific config
-> Machine-specific config lives in files named `*.local`. Populate and track these manually.
+> [!note] Machine-specific setup
+> Rebuild instructions live in my private `vault/machine` notes. Restore `*.local` files from the private backup.
 
 ## Install
 
@@ -15,10 +15,27 @@ if [ -d ~/dotfiles/.git ]; then git -C ~/dotfiles pull --ff-only; else git clone
 `install.sh` backs up existing files to `<file>.bak` before it links.
 
 ```bash
-./install.sh            # symlink everything
+./install.sh           # link the core configs
 ./install.sh --dry-run  # preview only
 ./install.sh --revert   # remove symlinks, restore .bak files
 ```
+
+Install `ncdu` on machines you log into, including servers. On Ubuntu or Debian, run `sudo apt install ncdu`.
+
+## T3 Code tray
+
+On Ubuntu GNOME, `./install.sh --t3-tray` sets up the tray as a systemd user service. Install the T3 Code desktop package, Node.js 22 or later with npm, and the Ubuntu packages below.
+
+```bash
+sudo apt install python3-gi gir1.2-ayatanaappindicator3-0.1 gnome-shell-extension-appindicator
+./install.sh --t3-tray
+```
+
+The tray starts at graphical login. Edit [tray.py](tools/t3code-tray/tray.py) and run `systemctl --user restart t3code-tray.service` to load code changes. Rerun `./install.sh --t3-tray` after changing its npm dependencies or upgrading Node.js. Use `journalctl --user -u t3code-tray.service` for logs.
+
+Run `./install.sh --t3-tray --revert` to remove the tray service and restore any legacy autostart entry the installer backed up. The tray's npm dependencies stay on disk for reuse.
+
+The tray reads thread counts from T3's local database and token totals from `ccusage`. Its service status refers to the separately managed `t3code.service` user unit. Update that backend with `t3 update <version>` when work is idle and update the desktop with the official `.deb`.
 
 ## Layout
 
@@ -72,7 +89,7 @@ My custom Claude Code skills (`big-*`) are published in the separate `skills` re
 
 ## Sync to a remote server
 
-`install.sh` only touches the dotfiles themselves (`bash/`, `config/`, `git/`, `ssh/`, `tmux/`, `.bashrc`). It never pulls in `tools/`, `utils.md` or `CLAUDE.md`, because those are notes for this machine and a server's shell doesn't need them.
+Run `install.sh` on servers to link the core configs. The server tarball excludes `tools/`, `utils.md` and `CLAUDE.md`.
 
 Method 1 goes through GitHub and needs internet access on the server:
 
