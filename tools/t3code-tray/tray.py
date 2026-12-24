@@ -1,17 +1,22 @@
 #!/usr/bin/python3
+import asyncio
 import datetime
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
 import threading
+import time
 from contextlib import closing
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 import gi
+from websockets.exceptions import InvalidStatusCode, WebSocketException
+from websockets.legacy.client import connect
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("AyatanaAppIndicator3", "0.1")
@@ -20,6 +25,11 @@ from gi.repository import AyatanaAppIndicator3 as AppIndicator, GLib, Gtk
 DATA = Path(os.environ.get("T3CODE_HOME", Path.home() / ".t3")) / "userdata"
 RUNTIME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "t3code-tray"
 USAGE = RUNTIME / "node_modules/.bin/ccusage"
+
+
+def is_loopback_http(origin):
+    return (origin.scheme == "http" and origin.hostname in {"127.0.0.1", "::1", "localhost"}
+            and origin.username is None)
 
 
 def service_status():
@@ -40,7 +50,7 @@ def service_status():
         runtime = json.loads((DATA / "server-runtime.json").read_text())
         memberships = (Path("/proc") / str(int(runtime["pid"])) / "cgroup").read_text()
         origin = urlsplit(runtime["origin"])
-        if origin.scheme != "http" or origin.hostname not in {"127.0.0.1", "::1", "localhost"}:
+        if not is_loopback_http(origin):
             return "Health check unavailable"
         with urlopen(f"{origin.scheme}://{origin.netloc}/api/auth/session", timeout=2) as response:
             if "authenticated" not in json.load(response):
@@ -81,6 +91,64 @@ def usage_today():
     return sum(day["totalTokens"] for day in report["daily"])
 
 
+class LimitReader:
+    def __init__(self):
+        self.token = None
+        self.renew_at = 0
+
+    async def providers(self):
+        runtime = json.loads((DATA / "server-runtime.json").read_text())
+        origin = urlsplit(runtime["origin"])
+        if not is_loopback_http(origin):
+            raise ValueError("Expected a loopback T3 backend")
+        if time.monotonic() >= self.renew_at:
+            cli = shutil.which("t3") or str(DATA.parent / "bin/t3")
+            self.token = subprocess.check_output(
+                [cli, "auth", "session", "issue", "--base-dir", str(DATA.parent),
+                 "--scope", "orchestration:read", "--ttl", "1d", "--label", "T3 Code tray",
+                 "--token-only"],
+                text=True, stderr=subprocess.DEVNULL, timeout=5,
+            ).strip()
+            self.renew_at = time.monotonic() + 23 * 3600
+        try:
+            async with connect(
+                f"ws://{origin.netloc}/ws?orchestrationProtocol=2",
+                extra_headers={"Authorization": f"Bearer {self.token}"},
+                open_timeout=5, close_timeout=1, max_size=16 * 1024 * 1024,
+            ) as socket:
+                await socket.send(json.dumps({
+                    "_tag": "Request", "id": "1", "tag": "server.getConfig",
+                    "payload": {}, "headers": [],
+                }))
+                reply = json.loads(await asyncio.wait_for(socket.recv(), timeout=5))
+        except InvalidStatusCode as error:
+            if error.status_code in {401, 403}:
+                self.renew_at = 0
+            raise
+        return reply["exit"]["value"]["providers"]
+
+    def labels(self):
+        try:
+            providers = asyncio.run(self.providers())
+            labels = []
+            for provider in providers:
+                if not provider["enabled"]:
+                    continue
+                name = provider.get("displayName") or provider["instanceId"]
+                limits = provider.get("usageLimits") or {}
+                windows = [window for window in limits.get("windows", [])
+                           if window.get("windowDurationMins") == 300 or window["id"] == "five_hour"]
+                if limits.get("unavailable") or not windows:
+                    labels.append(f"{name} (5h): Unavailable")
+                    continue
+                for window in windows:
+                    label = name if len(windows) == 1 else f"{name} / {window['label']}"
+                    labels.append(f"{label} (5h): {100 - window['usedPercent']:g}% left")
+            return labels or ["5h limits: No agents enabled"]
+        except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError, WebSocketException):
+            return ["5h limits: Unavailable"]
+
+
 class Tray:
     def __init__(self):
         self.indicator = AppIndicator.Indicator.new(
@@ -93,7 +161,11 @@ class Tray:
         self.running = self.add_item(menu, "Running threads: —")
         self.waiting = self.add_item(menu, "Waiting for input: —")
         self.usage = self.add_item(menu, "Tokens today (local CLI): Checking…")
-        menu.append(Gtk.SeparatorMenuItem())
+        self.menu = menu
+        self.limit_reader = LimitReader()
+        self.limit_rows = [self.add_item(menu, "5h limits: Checking…")]
+        self.limit_separator = Gtk.SeparatorMenuItem()
+        menu.append(self.limit_separator)
         self.add_item(menu, "Open T3 Code", lambda: subprocess.Popen(
             ["gtk-launch", "t3code"], start_new_session=True))
         self.add_item(menu, "Quit indicator", Gtk.main_quit)
@@ -101,16 +173,18 @@ class Tray:
         self.indicator.set_menu(menu)
         self.refresh_status()
         self.refresh_usage()
+        self.refresh_limits()
         GLib.timeout_add_seconds(10, self.refresh_status)
         GLib.timeout_add_seconds(120, self.refresh_usage)
+        GLib.timeout_add_seconds(120, self.refresh_limits)
 
     @staticmethod
-    def add_item(menu, label, callback=None):
+    def add_item(menu, label, callback=None, position=-1):
         item = Gtk.MenuItem(label=label)
         item.set_sensitive(callback is not None)
         if callback:
             item.connect("activate", lambda _: callback())
-        menu.append(item)
+        menu.insert(item, position)
         return item
 
     def refresh_status(self):
@@ -142,10 +216,27 @@ class Tray:
         threading.Thread(target=work, daemon=True).start()
         return GLib.SOURCE_CONTINUE
 
+    def refresh_limits(self):
+        def work():
+            GLib.idle_add(self.show_limits, self.limit_reader.labels())
+        threading.Thread(target=work, daemon=True).start()
+        return GLib.SOURCE_CONTINUE
+
+    def show_limits(self, labels):
+        for item in self.limit_rows:
+            item.destroy()
+        position = self.menu.get_children().index(self.limit_separator)
+        self.limit_rows = []
+        for offset, label in enumerate(labels):
+            item = self.add_item(self.menu, label, position=position + offset)
+            item.show()
+            self.limit_rows.append(item)
+
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
         print(service_status(), thread_counts(), usage_today())
+        print(*LimitReader().labels(), sep="\n")
     else:
         Tray()
         Gtk.main()

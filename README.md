@@ -28,18 +28,7 @@ From this checkout, run `git config --local core.hooksPath .githooks` to enable 
 
 ## T3 Code tray
 
-On Ubuntu GNOME, `./install.sh --t3-tray` sets up the tray as a systemd user service. Install the T3 Code desktop package, Node.js 22 or later with npm, and the Ubuntu packages below.
-
-```bash
-sudo apt install python3-gi gir1.2-ayatanaappindicator3-0.1 gnome-shell-extension-appindicator
-./install.sh --t3-tray
-```
-
-The tray starts at graphical login. Edit [tray.py](tools/t3code-tray/tray.py) and run `systemctl --user restart t3code-tray.service` to load code changes. Rerun `./install.sh --t3-tray` after changing its npm dependencies or upgrading Node.js. Use `journalctl --user -u t3code-tray.service` for logs.
-
-Run `./install.sh --t3-tray --revert` to remove the tray service and restore any legacy autostart entry the installer backed up. The tray's npm dependencies stay on disk for reuse.
-
-The tray reads thread counts from T3's local database and token totals from `ccusage`. Its service status refers to the separately managed `t3code.service` user unit. Update that backend with `t3 update <version>` when work is idle and update the desktop with the official `.deb`.
+The [T3 Code tray](tools/t3code-tray/README.md) shows service status, thread counts, local token totals, and each enabled agent's remaining five-hour quota.
 
 ## Layout
 

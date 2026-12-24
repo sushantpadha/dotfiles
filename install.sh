@@ -194,9 +194,10 @@ install_t3_tray() {
         return 1
     fi
     if ! command -v t3code >/dev/null || ! command -v npm >/dev/null || ! command -v node >/dev/null ||
+        ! command -v t3 >/dev/null ||
         ! node -e 'process.exit(Number(process.versions.node.split(".")[0]) < 22 ? 1 : 0)' ||
-        ! /usr/bin/python3 -c 'import gi; gi.require_version("Gtk", "3.0"); gi.require_version("AyatanaAppIndicator3", "0.1")' 2>/dev/null; then
-        log "T3 tray requires T3 Code, Node.js 22 or later with npm, python3-gi and gir1.2-ayatanaappindicator3-0.1. See README.md."
+        ! /usr/bin/python3 -c 'import gi; from websockets.legacy.client import connect; gi.require_version("Gtk", "3.0"); gi.require_version("AyatanaAppIndicator3", "0.1")' 2>/dev/null; then
+        log "T3 tray dependencies are missing. See $src/README.md."
         return 1
     fi
 
