@@ -143,7 +143,14 @@ class LimitReader:
                     continue
                 for window in windows:
                     label = name if len(windows) == 1 else f"{name} / {window['label']}"
-                    labels.append(f"{label} (5h): {100 - window['usedPercent']:g}% left")
+                    label = f"{label} (5h): {100 - window['usedPercent']:g}% left"
+                    try:
+                        reset = datetime.datetime.fromisoformat(window.get("resetsAt") or "").astimezone()
+                    except (ValueError, OverflowError, OSError):
+                        pass
+                    else:
+                        label += f", resets {reset:%a %H:%M}"
+                    labels.append(label)
             return labels or ["5h limits: No agents enabled"]
         except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError, WebSocketException):
             return ["5h limits: Unavailable"]
