@@ -56,8 +56,7 @@ dotfiles/
 |-- tmux/
 |   `-- tmux.conf     # -> ~/.tmux.conf
 |-- tools/            # setup notes for standalone apps (not symlinked)
-|   |-- lazyspotify/
-|   |-- ncspot/
+|   |-- crazyspotify/
 |   |-- oneko/
 |   `-- shimeji/
 |-- .bashrc           # -> ~/.bashrc
@@ -70,9 +69,10 @@ dotfiles/
 
 These standalone apps aren't dotfiles-managed config. Each has a short setup note under `tools/`.
 
-- **Music**: [`lazyspotify`](tools/lazyspotify/README.md) is in use, and [`ncspot`](tools/ncspot/README.md) was considered.
+- **Music**: [`crazyspotify`](tools/crazyspotify/README.md), a lazyspotify clone, is in use.
 - **Desktop pets**: [`shimeji`](tools/shimeji/README.md) is in use, and [`oneko`](tools/oneko/README.md) was considered.
 - **Emoji picker** uses Super+B on GNOME. [Setup](tools/emoji-picker/README.md)
+- **Markdown viewer**: [`mdcat`](tools/mdcat/README.md) renders Markdown in the terminal. Built with cargo, not apt.
 
 [`utils.md`](utils.md) covers where other misc binaries and AppImages live locally.
 
