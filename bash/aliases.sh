@@ -26,6 +26,10 @@ if ! type -P bat >/dev/null && type -P batcat >/dev/null; then
     alias bat='batcat'
 fi
 
+if command -v mdcat &>/dev/null; then
+    alias mdless='mdcat --paginate'
+fi
+
 alias src='source ~/.bashrc'
 alias edrc='nvim ~/.bashrc && source ~/.bashrc'
 
