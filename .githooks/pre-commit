@@ -19,3 +19,8 @@ fi
 if ! git diff --cached --quiet -- .bashrc bash/ config/ git/ ssh/ tmux/; then
     printf 'Review shared defaults and local overrides against maintenance.md.\n' >&2
 fi
+
+unstaged_shell=$(git diff --name-only -- .bashrc bash/ config/ git/ ssh/ tmux/)
+if [[ -n "$unstaged_shell" ]]; then
+    printf 'Warning: these shell config edits are not staged and will not be committed:\n%s\n' "$unstaged_shell" >&2
+fi
