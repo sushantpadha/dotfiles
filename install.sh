@@ -27,6 +27,7 @@ declare -A LINKS=(
     ["ssh/config.local"]="$HOME/.ssh/config.local"
     ["tmux/tmux.conf"]="$HOME/.tmux.conf"
     ["config/btop"]="$HOME/.config/btop"
+    ["config/cava"]="$HOME/.config/cava"
     ["config/fastfetch"]="$HOME/.config/fastfetch"
     ["config/htop"]="$HOME/.config/htop"
     ["config/i3"]="$HOME/.config/i3"
