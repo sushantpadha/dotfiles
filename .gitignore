@@ -44,6 +44,8 @@
 !config/
 !config/omp-themes/
 !config/omp-themes/**
+!config/cava/
+!config/cava/**
 !config/fastfetch/
 !config/fastfetch/**
 !config/kitty/
