@@ -1,0 +1,7 @@
+# Layout and programs for the `cool` window. Edit freely.
+# Each `launch` line opens one pane; the layout arranges them.
+# In this grid the first launch takes the left column; the next two stack on the right.
+layout grid
+launch crazyspotify
+launch sh -c 'exec watch -c -t -n 2 "$HOME/dotfiles/config/kitty/stats.sh"'
+launch btop

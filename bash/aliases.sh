@@ -99,3 +99,6 @@ mann() {
         command man "$@"
     fi
 }
+
+# Open the cool desktop window (config/kitty/cool.sh)
+alias cool="$HOME/dotfiles/config/kitty/cool.sh"
