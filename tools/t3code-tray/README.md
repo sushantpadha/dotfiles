@@ -11,6 +11,6 @@ The tray starts at graphical login. It reads thread counts from T3's local datab
 
 Run `systemctl --user restart t3code-tray.service` to load code changes. Rerun the installer after upgrading Node.js or changing the npm dependencies. Read logs with `journalctl --user -u t3code-tray.service`.
 
-The tray reports the separately managed `t3code.service` status. Update the backend with `t3 update <version>` when work is idle and update the desktop with the official `.deb`.
+The tray reports the separately managed `t3code.service` status and has a menu item that restarts it. Restarting also stops any agent session running under that service. Update the backend with `t3 update <version>` when work is idle and update the desktop with the official `.deb`.
 
 Run `./install.sh --t3-tray --revert` to remove the tray service and restore any legacy autostart entry the installer backed up. The npm dependencies stay on disk for reuse.

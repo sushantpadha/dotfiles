@@ -181,6 +181,8 @@ class Tray:
         menu.append(self.limit_separator)
         self.add_item(menu, "Open T3 Code", lambda: subprocess.Popen(
             ["gtk-launch", "t3code"], start_new_session=True))
+        self.add_item(menu, "Restart T3 service", lambda: subprocess.Popen(
+            ["systemctl", "--user", "restart", "t3code.service"], start_new_session=True))
         self.add_item(menu, "Quit indicator", Gtk.main_quit)
         menu.show_all()
         self.indicator.set_menu(menu)
