@@ -3,7 +3,7 @@
 This public repo carries my day-to-day workflow to the machines I log into. `install.sh` links my shell, editor, and other user configs. `tools/` covers optional extras. Install system services where a workload needs them.
 
 > [!note] Machine-specific setup
-> Rebuild instructions live in my private `vault/machine` notes. Restore `*.local` files from the private backup.
+> Rebuild instructions live in my private `vault/OMEN` notes. Restore `*.local` files from the private backup.
 
 ## Install
 
@@ -25,10 +25,6 @@ Install `ncdu` on machines you log into, including servers. On Ubuntu or Debian,
 ## Maintenance
 
 From this checkout, run `git config --local core.hooksPath .githooks` to enable the pre-commit check. It catches staged local files and machine paths in shell config. Use the [maintenance prompt](maintenance.md) to review where settings belong.
-
-## T3 Code tray
-
-The [T3 Code tray](tools/t3code-tray/README.md) shows service status, thread counts, local token totals, and each enabled agent's remaining five-hour quota.
 
 ## Layout
 
