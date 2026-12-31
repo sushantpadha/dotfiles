@@ -9,10 +9,10 @@ This public repo carries my day-to-day workflow to the machines I log into. `ins
 
 ```bash
 if [ -d ~/dotfiles/.git ]; then git -C ~/dotfiles pull --ff-only; else git clone https://github.com/sushantpadha/dotfiles ~/dotfiles; fi
-~/dotfiles/install.sh
+~/dotfiles/install.sh --dry-run
 ```
 
-`install.sh` backs up existing files to `<file>.bak` before it links.
+If the preview looks right, run `~/dotfiles/install.sh` to link the configs. The installer makes a `<file>.bak` before replacing an existing file. If that backup already exists, it makes a timestamped backup. `--revert` restores `.bak` files. Restore timestamped backups by hand.
 
 ```bash
 ./install.sh           # link the core configs
