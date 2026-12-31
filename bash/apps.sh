@@ -33,8 +33,42 @@ if command -v oh-my-posh &>/dev/null; then
     eval "$(oh-my-posh init bash --config "$HOME/.config/omp-themes/$MY_POSH_THEME.omp.json")"
 fi
 
-command -v nvm &>/dev/null || {
-    export NVM_DIR="$HOME/.nvm"
-    [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-    [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-}
+if ! command -v nvm &>/dev/null; then
+    export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+    if [ -s "$NVM_DIR/nvm.sh" ]; then
+        case ":$PATH:" in
+            *":$HOME/dotfiles/bash/nvm-bin:"*) ;;
+            *) export PATH="$HOME/dotfiles/bash/nvm-bin:$PATH" ;;
+        esac
+
+        _load_nvm() {
+            unset -f _load_nvm nvm node npm npx corepack
+            if declare -F _load_nvm_completion >/dev/null; then
+                unset -f _load_nvm_completion
+                complete -r nvm
+            fi
+            source "$HOME/dotfiles/bash/nvm-shim"
+            _nvm_enable "$HOME/dotfiles/bash/nvm-bin"
+            unset -f _nvm_enable
+            if [ -s "$NVM_DIR/bash_completion" ]; then
+                \. "$NVM_DIR/bash_completion"
+            fi
+        }
+
+        nvm() { _load_nvm; nvm "$@"; }
+        node() { _load_nvm; node "$@"; }
+        npm() { _load_nvm; npm "$@"; }
+        npx() { _load_nvm; npx "$@"; }
+        corepack() { _load_nvm; corepack "$@"; }
+
+        if [ -s "$NVM_DIR/bash_completion" ]; then
+            _load_nvm_completion() {
+                _load_nvm
+                if declare -F __nvm >/dev/null; then
+                    __nvm "$@"
+                fi
+            }
+            complete -o default -F _load_nvm_completion nvm
+        fi
+    fi
+fi
